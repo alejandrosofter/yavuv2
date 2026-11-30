@@ -5,6 +5,7 @@ import QRCode from "react-qr-code";
 
 export default function QrWhatsapp({ dataSesion }) {
   if (!dataSesion) return "";
+  console.log(dataSesion);
   if (dataSesion.estado === "ESPERANDO ESCANEO APP")
     return (
       <Grid container>

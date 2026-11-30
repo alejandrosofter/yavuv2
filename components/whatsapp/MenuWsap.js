@@ -41,6 +41,7 @@ function DataWsap({ config }) {
   };
   const fetchQr = async () => {
     const url = `${config?.hosting}bots/${config?.idBot}/qr`;
+    console.log(url);
     try {
       const res = await axios.get(url, {
         headers: {
