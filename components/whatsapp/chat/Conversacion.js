@@ -14,9 +14,25 @@ import {
   Typography,
 } from "@mui/material";
 import DialogContenido from "@components/forms/dialogContenido";
-import { enviarMensajeChat, enviarPlantillaChat } from "./enviarMensaje";
+import {
+  enviarMensajeChat,
+  enviarPlantillaChat,
+  enviarArchivoChat,
+} from "./enviarMensaje";
 import AsignarPacienteDialog from "./AsignarPacienteDialog";
 import { getNombrePaciente } from "./chatUtils";
+
+const esMedia = (tipo) =>
+  ["image", "sticker", "audio", "video", "document"].includes(tipo);
+
+const esPlaceholder = (texto) => {
+  const t = `${texto || ""}`.trim();
+  if (!t) return true;
+  return (
+    ["[imagen]", "[audio]", "[video]", "[sticker]", "[documento]"].includes(t) ||
+    t.startsWith("[documento]")
+  );
+};
 
 const estadoIcon = (estado) => {
   switch (estado) {
@@ -65,6 +81,9 @@ export default function Conversacion({
   const [openPlantilla, setOpenPlantilla] = useState(false);
   const [plantillaNombre, setPlantillaNombre] = useState("");
   const [plantillaParams, setPlantillaParams] = useState("");
+  const [imagenDialog, setImagenDialog] = useState(null);
+  const [subiendoArchivo, setSubiendoArchivo] = useState(false);
+  const fileRef = useRef();
   const bottomRef = useRef();
   const totalMensajes = mensajes ? mensajes.length : 0;
 
@@ -126,6 +145,78 @@ export default function Conversacion({
     } finally {
       setSending(false);
     }
+  };
+
+  const subirArchivo = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    setSubiendoArchivo(true);
+    try {
+      await enviarArchivoChat({ idUsuario, nro, chatId, file, paciente });
+    } catch (err) {
+      console.log("error enviando archivo", err);
+    } finally {
+      setSubiendoArchivo(false);
+    }
+  };
+
+  const renderContenido = (m) => {
+    if ((m.tipo === "image" || m.tipo === "sticker") && m.mediaUrl)
+      return (
+        <Box
+          component="img"
+          src={m.mediaUrl}
+          alt={m.filename || "imagen"}
+          onClick={() => setImagenDialog(m.mediaUrl)}
+          sx={{
+            display: "block",
+            maxWidth: 240,
+            maxHeight: 240,
+            borderRadius: 1,
+            cursor: "pointer",
+          }}
+        />
+      );
+    if (m.tipo === "audio" && m.mediaUrl)
+      return <audio controls src={m.mediaUrl} style={{ maxWidth: 260 }} />;
+    if (m.tipo === "video" && m.mediaUrl)
+      return (
+        <video
+          controls
+          src={m.mediaUrl}
+          style={{ maxWidth: 260, borderRadius: 8, display: "block" }}
+        />
+      );
+    if (m.tipo === "document" && m.mediaUrl)
+      return (
+        <Stack
+          direction="row"
+          spacing={1}
+          alignItems="center"
+          component="a"
+          href={m.mediaUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          sx={{ color: "inherit", textDecoration: "none" }}
+        >
+          <Icon className="fas fa-file-alt" />
+          <Typography
+            variant="body2"
+            sx={{ textDecoration: "underline", wordBreak: "break-all" }}
+          >
+            {m.filename || "Documento"}
+          </Typography>
+        </Stack>
+      );
+    return (
+      <Typography
+        variant="body2"
+        sx={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}
+      >
+        {m.texto}
+      </Typography>
+    );
   };
 
   const onKeyDown = (e) => {
@@ -220,9 +311,19 @@ export default function Conversacion({
                   boxShadow: "0 1px 0.5px rgba(0,0,0,0.13)",
                 }}
               >
-                <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
-                  {m.texto}
-                </Typography>
+                {renderContenido(m)}
+                {esMedia(m.tipo) && !esPlaceholder(m.texto) && (
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      mt: 0.5,
+                      whiteSpace: "pre-wrap",
+                      wordBreak: "break-word",
+                    }}
+                  >
+                    {m.texto}
+                  </Typography>
+                )}
                 <Stack
                   direction="row"
                   spacing={0.5}
@@ -256,6 +357,23 @@ export default function Conversacion({
           gap: 1,
         }}
       >
+        <input
+          type="file"
+          hidden
+          ref={fileRef}
+          onChange={subirArchivo}
+        />
+        <IconButton
+          onClick={() => fileRef.current && fileRef.current.click()}
+          disabled={subiendoArchivo}
+          title="Adjuntar archivo"
+        >
+          {subiendoArchivo ? (
+            <CircularProgress size={18} />
+          ) : (
+            <Icon className="fas fa-paperclip" />
+          )}
+        </IconButton>
         <TextField
           fullWidth
           multiline
@@ -309,6 +427,23 @@ export default function Conversacion({
             Enviar plantilla
           </Button>
         </Stack>
+      </DialogContenido>
+
+      <DialogContenido
+        titulo="Imagen"
+        open={!!imagenDialog}
+        setOpen={(v) => {
+          if (!v) setImagenDialog(null);
+        }}
+        maxWidth="md"
+      >
+        {imagenDialog && (
+          <Box
+            component="img"
+            src={imagenDialog}
+            sx={{ width: "100%", height: "auto", borderRadius: 1 }}
+          />
+        )}
       </DialogContenido>
 
       <AsignarPacienteDialog
