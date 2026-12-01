@@ -24,6 +24,15 @@ const iniciales = (nombre) =>
     .join("")
     .toUpperCase();
 
+const formatFechaLista = (ms) => {
+  if (!ms) return "";
+  const m = moment(ms);
+  if (m.isSame(moment(), "day")) return m.format("HH:mm");
+  if (m.isSame(moment().subtract(1, "day"), "day")) return "Ayer";
+  if (m.isSame(moment(), "year")) return m.format("DD/MM");
+  return m.format("DD/MM/YY");
+};
+
 export default function ListaChats({ idUsuario, seleccionId, onSelect }) {
   const { data: chats } = useCollection("whatsappChats", {
     listen: true,
@@ -130,9 +139,7 @@ export default function ListaChats({ idUsuario, seleccionId, onSelect }) {
                       {nombre}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {chat.fecha_ultimo_timestamp
-                        ? moment(chat.fecha_ultimo_timestamp).format("HH:mm")
-                        : ""}
+                      {formatFechaLista(chat.fecha_ultimo_timestamp)}
                     </Typography>
                   </Box>
                 }
