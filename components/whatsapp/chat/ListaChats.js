@@ -1,5 +1,5 @@
-import { useCollection } from "@nandorojo/swr-firestore";
-import { useMemo } from "react";
+import { fuego, useCollection } from "@nandorojo/swr-firestore";
+import { useEffect, useMemo, useRef, useState } from "react";
 import moment from "moment";
 import {
   Avatar,
@@ -12,12 +12,13 @@ import {
   ListItemText,
   Typography,
 } from "@mui/material";
-import { getNombrePaciente } from "./chatUtils";
+import { getNombrePaciente, getUltimos10, soloDigitos } from "./chatUtils";
 
 const iniciales = (nombre) =>
   `${nombre || "?"}`
     .trim()
     .split(" ")
+    .filter(Boolean)
     .map((p) => p[0])
     .slice(0, 2)
     .join("")
@@ -28,6 +29,8 @@ export default function ListaChats({ idUsuario, seleccionId, onSelect }) {
     listen: true,
     where: [["idUsuario", "==", idUsuario]],
   });
+  const [resueltos, setResueltos] = useState({});
+  const enProceso = useRef({});
 
   const ordenados = useMemo(
     () =>
@@ -38,16 +41,62 @@ export default function ListaChats({ idUsuario, seleccionId, onSelect }) {
     [chats]
   );
 
+  // Resolver paciente por últimos dígitos cuando el chat no lo trae
+  useEffect(() => {
+    (ordenados || []).forEach(async (chat) => {
+      if (
+        chat.paciente ||
+        resueltos[chat.nro] !== undefined ||
+        enProceso.current[chat.nro] ||
+        !idUsuario
+      )
+        return;
+      enProceso.current[chat.nro] = true;
+      try {
+        const cand = [getUltimos10(chat.nro), soloDigitos(chat.nro)].filter(
+          Boolean
+        );
+        const snap = await fuego.db
+          .collection("pacientes")
+          .where("telefono", "in", cand)
+          .limit(5)
+          .get();
+        let found = null;
+        snap.forEach((d) => {
+          const p = d.data();
+          if (!found && (!p.idUsuario || p.idUsuario === idUsuario))
+            found = { id: d.id, nombre: p.nombre, apellido: p.apellido };
+        });
+        setResueltos((prev) => ({ ...prev, [chat.nro]: found }));
+      } catch (e) {
+        setResueltos((prev) => ({ ...prev, [chat.nro]: null }));
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ordenados, idUsuario]);
+
+  const nombreDe = (chat) => {
+    if (chat.paciente) return getNombrePaciente(chat);
+    const r = resueltos[chat.nro];
+    if (r) return `${r.apellido || ""} ${r.nombre || ""}`.trim();
+    return chat.nombre || chat.nro || "Contacto";
+  };
+  const esPaciente = (chat) => !!chat.paciente || !!resueltos[chat.nro];
+
   return (
     <Box sx={{ overflowY: "auto", height: "100%" }}>
       {(!ordenados || ordenados.length === 0) && (
-        <Typography variant="caption" color="text.secondary" sx={{ p: 2, display: "block" }}>
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ p: 2, display: "block" }}
+        >
           No hay conversaciones todavía.
         </Typography>
       )}
       <List dense disablePadding>
         {ordenados.map((chat) => {
-          const nombre = getNombrePaciente(chat);
+          const nombre = nombreDe(chat);
           const activo = seleccionId === chat.id;
           return (
             <ListItemButton
@@ -58,12 +107,18 @@ export default function ListaChats({ idUsuario, seleccionId, onSelect }) {
             >
               <ListItemAvatar>
                 <Badge
-                  color="success"
                   overlap="circular"
-                  badgeContent={<Icon className="fab fa-whatsapp" sx={{ fontSize: 10 }} />}
+                  badgeContent={
+                    esPaciente(chat) ? (
+                      <Icon
+                        className="fas fa-user-check"
+                        sx={{ fontSize: 9, color: "#25D366" }}
+                      />
+                    ) : null
+                  }
                   anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
                 >
-                  <Avatar sx={{ bgcolor: "primary.main", width: 40, height: 40 }}>
+                  <Avatar sx={{ bgcolor: "primary.main", width: 36, height: 36 }}>
                     {iniciales(nombre)}
                   </Avatar>
                 </Badge>
@@ -83,7 +138,12 @@ export default function ListaChats({ idUsuario, seleccionId, onSelect }) {
                 }
                 secondary={
                   <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
-                    <Typography variant="caption" color="text.secondary" noWrap sx={{ maxWidth: 180 }}>
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      noWrap
+                      sx={{ maxWidth: 150 }}
+                    >
                       {chat.ultimoMensaje || chat.nro}
                     </Typography>
                     {chat.noLeidos > 0 && (

@@ -12,6 +12,8 @@ export const normalizarNro = (nro) => {
 export const getChatId = (idUsuario, nro) =>
   `${idUsuario}_${normalizarNro(nro)}`;
 
+export const getUltimos10 = (nro) => soloDigitos(nro).slice(-10);
+
 export const getNombrePaciente = (chat) => {
   const p = chat?.paciente;
   if (p && (p.apellido || p.nombre))

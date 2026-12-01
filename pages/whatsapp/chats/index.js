@@ -44,7 +44,7 @@ export default function ChatsWhatsapp() {
       <Grid
         item
         xs={12}
-        md={4}
+        md={3}
         sx={{
           borderRight: { md: "1px solid" },
           borderBottom: { xs: "1px solid", md: "none" },
@@ -62,7 +62,7 @@ export default function ChatsWhatsapp() {
       <Grid
         item
         xs={12}
-        md={8}
+        md={9}
         sx={{ height: { xs: "60%", md: "100%" }, display: "flex", flexDirection: "column" }}
       >
         {seleccion ? (

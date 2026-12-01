@@ -1,4 +1,4 @@
-import { fuego, useCollection } from "@nandorojo/swr-firestore";
+import { fuego, useCollection, useDocument } from "@nandorojo/swr-firestore";
 import { useEffect, useRef, useState } from "react";
 import moment from "moment";
 import {
@@ -15,6 +15,8 @@ import {
 } from "@mui/material";
 import DialogContenido from "@components/forms/dialogContenido";
 import { enviarMensajeChat, enviarPlantillaChat } from "./enviarMensaje";
+import AsignarPacienteDialog from "./AsignarPacienteDialog";
+import { getNombrePaciente } from "./chatUtils";
 
 const estadoIcon = (estado) => {
   switch (estado) {
@@ -53,6 +55,11 @@ export default function Conversacion({
     `whatsappChats/${chatId}/mensajes`,
     { listen: true, orderBy: ["fecha_timestamp", "asc"] }
   );
+  const { data: chatLive } = useDocument(`whatsappChats/${chatId}`, {
+    listen: true,
+  });
+  const chatData = chatLive || chat || {};
+  const [openAsignar, setOpenAsignar] = useState(false);
   const [texto, setTexto] = useState("");
   const [sending, setSending] = useState(false);
   const [openPlantilla, setOpenPlantilla] = useState(false);
@@ -74,10 +81,12 @@ export default function Conversacion({
         .catch(() => {});
   }, [chatId, totalMensajes]);
 
-  const dentroVentana =
-    chat && chat.ultimoInbound
-      ? Date.now() - chat.ultimoInbound < 24 * 60 * 60 * 1000
-      : false;
+  const dentroVentana = chatData.ultimoInbound
+    ? Date.now() - chatData.ultimoInbound < 24 * 60 * 60 * 1000
+    : false;
+  const nombreMostrar = chatData.paciente
+    ? getNombrePaciente(chatData)
+    : titulo;
 
   const enviar = async () => {
     const t = `${texto}`.trim();
@@ -142,17 +151,30 @@ export default function Conversacion({
           <Icon className="fab fa-whatsapp" sx={{ color: "#25D366", fontSize: 22 }} />
           <Box>
             <Typography variant="subtitle1" fontWeight="bold">
-              {titulo}
+              {nombreMostrar}
             </Typography>
             <Typography variant="caption" color="text.secondary">
               {nro}
             </Typography>
           </Box>
         </Stack>
-        <Button size="small" variant="outlined" onClick={() => setOpenPlantilla(true)}>
-          <Icon sx={{ mr: 1 }} className="fas fa-list" />
-          Plantilla
-        </Button>
+        <Stack direction="row" spacing={1}>
+          {!chatData.paciente && (
+            <Button
+              size="small"
+              variant="outlined"
+              color="secondary"
+              onClick={() => setOpenAsignar(true)}
+            >
+              <Icon sx={{ mr: 1 }} className="fas fa-user-plus" />
+              Asignar paciente
+            </Button>
+          )}
+          <Button size="small" variant="outlined" onClick={() => setOpenPlantilla(true)}>
+            <Icon sx={{ mr: 1 }} className="fas fa-list" />
+            Plantilla
+          </Button>
+        </Stack>
       </Box>
 
       {!dentroVentana && (
@@ -286,6 +308,12 @@ export default function Conversacion({
           </Button>
         </Stack>
       </DialogContenido>
+
+      <AsignarPacienteDialog
+        open={openAsignar}
+        setOpen={setOpenAsignar}
+        chatId={chatId}
+      />
     </Box>
   );
 }
