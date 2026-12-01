@@ -13,6 +13,7 @@ import SelectUserModColeccion from "@components/forms/selectUserModColeccion";
 import Select2Simple from "@components/forms/select2Simple";
 import { useCollection } from "@nandorojo/swr-firestore";
 import MenuWsap from "@components/whatsapp/MenuWsap";
+import MenuChatWhatsapp from "@components/whatsapp/MenuChatWhatsapp";
 export default function MainMenuSuperior({
   open = false,
   handleDrawerOpen,
@@ -59,6 +60,7 @@ export default function MainMenuSuperior({
         </Link> */}
         <MenuAccionesBarra acciones={acciones} sx={{ mr: 4 }} />
         {components}
+        <MenuChatWhatsapp auth={auth} />
         <MenuWsap />
         <MenuCuenta auth={auth} />
       </Toolbar>

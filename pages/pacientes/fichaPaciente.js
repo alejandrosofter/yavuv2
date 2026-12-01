@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import { fuego, useDocument } from "@nandorojo/swr-firestore";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/router";
 import ModeloRecetas, {
   valoresIniciales as valoresInicialesRecetas,
 } from "@modelos/ModeloRecetas";
@@ -36,6 +37,7 @@ export function DataPaciente({ paciente }) {
   const [showMensajeCheck, setShowMensajeCheck] = useState();
   const [openQuitar, setOpenQuitar] = useState(false);
   const [openEditar, setOpenEditar] = useState(false);
+  const router = useRouter();
   const checkPaciente = () => {
     setShowMensajeCheck(true);
     addQueryApi("verificacionPaciente", {
@@ -101,6 +103,27 @@ export function DataPaciente({ paciente }) {
             {paciente.label_obraSocial} - TEL. {paciente.telefono} - EMAIL{" "}
             {paciente.email}
           </Typography>
+        </Grid>
+        <Grid item md={12}>
+          <Button
+            variant="outlined"
+            sx={{ mt: 1 }}
+            onClick={() =>
+              router.push(
+                `/whatsapp/chats?nro=${encodeURIComponent(
+                  paciente.telefono || ""
+                )}&nombre=${encodeURIComponent(
+                  `${paciente.apellido || ""} ${paciente.nombre || ""}`.trim()
+                )}`
+              )
+            }
+          >
+            <Icon
+              className="fab fa-whatsapp"
+              sx={{ mr: 1, color: "#25D366" }}
+            />
+            Chat WhatsApp
+          </Button>
         </Grid>
       </Grid>
       <EditarPaciente
