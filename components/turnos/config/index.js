@@ -83,6 +83,19 @@ export default function ConfigActividadad({}) {
                     {"{{4}}"} profesional, {"{{5}}"} dirección
                   </Typography>
                 </Grid>
+                <Grid item md={3}>
+                  <Typography variant="caption" component="div" gutterBottom>
+                    Plantilla Meta (cancelación de turno)
+                  </Typography>
+                  <Input
+                    campo="plantillaEliminaMeta"
+                    label="Nombre plantilla Meta"
+                  />
+                  <Typography variant="caption" component="div">
+                    Variables: {"{{1}}"} nombre, {"{{2}}"} fecha, {"{{3}}"} hora,
+                    {"{{4}}"} profesional, {"{{5}}"} dirección
+                  </Typography>
+                </Grid>
               </Grid>
             ),
           },
