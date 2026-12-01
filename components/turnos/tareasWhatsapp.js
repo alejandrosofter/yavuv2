@@ -243,9 +243,17 @@ export default function TareasWhatsapp({ fechaBusca }) {
           </Box>
 
           <Box sx={{ flex: 1, overflowY: "auto", p: 2 }} onScroll={handleScroll}>
-            <Typography variant="subtitle2" sx={{ mb: 1 }}>
+            <Typography variant="subtitle2" sx={{ mb: 0 }}>
               <Icon className="fas fa-robot" sx={{ mr: 1 }} /> Ejecuciones del
               recordatorio (scheduler)
+            </Typography>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ display: "block", mb: 1 }}
+            >
+              Se ejecuta automáticamente todos los días a las 18:00 hs
+              (Argentina).
             </Typography>
             {ejecuciones && ejecuciones.length > 0 ? (
               <Stack spacing={0.5} sx={{ mb: 2 }}>
