@@ -230,11 +230,16 @@ export const getDetalleReceta = (receta) => {
 export function ListaRecetas({ callbackchange, paciente }) {
   const [seleccion, setSeleccion] = useState(null);
   const config = UseConfigModulo("pacientes");
-  const idPlantilla = config?.plantillaRecetas;
   const [dataImpresion, setDataImpresion] = useState();
 
-  const [plantilla, setPlantilla] = UsePlantilla({
-    id: idPlantilla,
+  // Compartir/imprimir: plantilla sin fondo (plantillaRecetas)
+  const [plantilla] = UsePlantilla({
+    id: config?.plantillaRecetas,
+    data: dataImpresion,
+  });
+  // Email: misma plantilla que WhatsApp (plantillaRecetaDigital) para cuerpo y PDF
+  const [plantillaRecetaDigital] = UsePlantilla({
+    id: config?.plantillaRecetaDigital,
     data: dataImpresion,
   });
   const [openImpresion, setOpenImpresion] = useState(false);
@@ -368,10 +373,12 @@ export function ListaRecetas({ callbackchange, paciente }) {
         setOpen={setOpenImpresion}
         open={openImpresion}
         asunto="RECETA "
-        plantillaEmail={config?.plantillaEmailReceta}
-        attachments={[{ filename: "RECETAS.pdf", data: plantilla }]}
+        plantillaEmail={config?.plantillaRecetaDigital}
+        attachments={[{ filename: "RECETA.pdf", data: plantillaRecetaDigital }]}
         data={dataImpresion}
         plantilla={plantilla}
+        enviarWhatsapp={true}
+        telefonoWhatsapp={paciente.telefono}
       />
     </Grid>
   );

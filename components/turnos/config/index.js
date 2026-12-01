@@ -57,6 +57,32 @@ export default function ConfigActividadad({}) {
                     label="Confirmar Turno"
                   />
                 </Grid>
+                <Grid item md={3}>
+                  <Typography variant="caption" component="div" gutterBottom>
+                    Plantilla Meta (recordatorio)
+                  </Typography>
+                  <Input
+                    campo="plantillaTurnoMeta"
+                    label="Nombre plantilla Meta"
+                  />
+                  <Typography variant="caption" component="div">
+                    Variables: {"{{1}}"} nombre, {"{{2}}"} fecha, {"{{3}}"} hora,
+                    {"{{4}}"} profesional, {"{{5}}"} dirección
+                  </Typography>
+                </Grid>
+                <Grid item md={3}>
+                  <Typography variant="caption" component="div" gutterBottom>
+                    Plantilla Meta (aviso nuevo turno)
+                  </Typography>
+                  <Input
+                    campo="plantillaAvisoTurnoMeta"
+                    label="Nombre plantilla Meta"
+                  />
+                  <Typography variant="caption" component="div">
+                    Variables: {"{{1}}"} nombre, {"{{2}}"} fecha, {"{{3}}"} hora,
+                    {"{{4}}"} profesional, {"{{5}}"} dirección
+                  </Typography>
+                </Grid>
               </Grid>
             ),
           },

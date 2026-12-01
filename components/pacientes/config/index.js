@@ -71,6 +71,17 @@ export default function View({}) {
                     label="Plantilla Email Receta"
                   />
                 </Grid>
+                <Grid item md={6}>
+                  <Input
+                    campo="plantillaRecetaMeta"
+                    label="Plantilla Meta WhatsApp Receta"
+                  />
+                  <Typography variant="caption" component="div">
+                    Nombre de la plantilla aprobada en Meta (header DOCUMENTO).
+                    Variables: {"{{1}}"} nombre, {"{{2}}"} fecha, {"{{3}}"}{" "}
+                    profesional
+                  </Typography>
+                </Grid>
               </Grid>
             ),
           },

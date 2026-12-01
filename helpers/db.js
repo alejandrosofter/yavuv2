@@ -15,10 +15,54 @@ export function getModUsuario(nombreModulo, userMod) {
   return data[0];
 }
 
+const FIRESTORE_SKIP_KEYS = new Set([
+  "__snapshot",
+  "_snapshot",
+  "firestore",
+  "_firestore",
+  "_document",
+]);
+
+export function cleanFirestoreData(value, seen, depth) {
+  seen = seen || new Set();
+  depth = depth || 0;
+  if (value === null) return null;
+  if (value === undefined) return undefined;
+  if (typeof value === "function") return undefined;
+  if (value instanceof Date) return value;
+  if (typeof value !== "object") return value;
+  // Firestore Timestamp (o compatible)
+  if (typeof value.toDate === "function") return value;
+  // límite de profundidad defensivo
+  if (depth > 12) return undefined;
+  // detección de referencias circulares (solo ancestros)
+  if (seen.has(value)) return undefined;
+  seen.add(value);
+  try {
+    if (Array.isArray(value)) {
+      const arr = [];
+      for (const v of value) {
+        const c = cleanFirestoreData(v, seen, depth + 1);
+        arr.push(c === undefined ? null : c);
+      }
+      return arr;
+    }
+    const out = {};
+    for (const k of Object.keys(value)) {
+      if (FIRESTORE_SKIP_KEYS.has(k)) continue;
+      const c = cleanFirestoreData(value[k], seen, depth + 1);
+      if (c !== undefined) out[k] = c;
+    }
+    return out;
+  } finally {
+    seen.delete(value);
+  }
+}
+
 export function addQueryApi(fnName, data) {
   //add row collection fuego
   if (data) {
-    const aux = deleteUndefinedValue(data);
+    const aux = cleanFirestoreData(deleteUndefinedValue(data));
     return fuego.db.collection("queryApi").add({
       idUsuario: fuego.auth().currentUser?.uid,
       usermod: localStorage.getItem("usermod"),

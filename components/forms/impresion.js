@@ -13,6 +13,7 @@ import Slide from "@mui/material/Slide";
 import { forwardRef, useState, useEffect } from "react";
 import ImpresorDirecto from "../impresorDirecto";
 import { SendEmail } from "./sendEmail";
+import SendWhatsapp from "./sendWhatsapp";
 const Transition = forwardRef(function Transition(props, ref) {
   return <Slide direction="left" ref={ref} {...props} />;
 });
@@ -27,9 +28,12 @@ export default function ImpresionDialog({
   plantilla,
   plantillaEmail,
   callbackClose,
+  enviarWhatsapp,
+  telefonoWhatsapp,
 }) {
   const [loading, setLoading] = useState(false);
   const [openSendMail, setOpenSendMail] = useState(false);
+  const [openSendWhatsapp, setOpenSendWhatsapp] = useState(false);
 
   const handleClose = () => {
     setOpen(false);
@@ -90,6 +94,17 @@ export default function ImpresionDialog({
           >
             <Icon sx={{ mr: 1 }} className="fas fa-envelope" /> Enviar Mail
           </Button>
+          {enviarWhatsapp && (
+            <Button
+              disabled={loading}
+              autoFocus
+              color="inherit"
+              onClick={() => setOpenSendWhatsapp(true)}
+            >
+              <Icon sx={{ mr: 1 }} className="fab fa-whatsapp" /> Enviar
+              Whatsapp
+            </Button>
+          )}
         </Toolbar>
       </AppBar>
       <Box sx={{ m: 5 }}>
@@ -105,6 +120,12 @@ export default function ImpresionDialog({
         html={plantilla}
         plantilla={plantillaEmail}
         data={data}
+      />
+      <SendWhatsapp
+        open={openSendWhatsapp}
+        setOpen={setOpenSendWhatsapp}
+        data={data}
+        preTelefono={telefonoWhatsapp ? telefonoWhatsapp : data?.paciente?.telefono}
       />
     </Dialog>
   );
