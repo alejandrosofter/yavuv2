@@ -193,7 +193,9 @@ export default function Conversacion({
           p: 2,
           bgcolor: "#efeae2",
           backgroundImage:
-            "repeating-linear-gradient(45deg, rgba(0,0,0,0.015) 0 10px, transparent 10px 20px)",
+            "url(https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png)",
+          backgroundRepeat: "repeat",
+          backgroundSize: "auto",
         }}
       >
         {(mensajes || []).map((m) => {
