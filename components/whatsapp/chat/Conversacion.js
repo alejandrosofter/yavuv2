@@ -161,7 +161,126 @@ export default function Conversacion({
     }
   };
 
+  const iconoCirculo = (color, icon, size = 32) => (
+    <Box
+      sx={{
+        bgcolor: color,
+        color: "#fff",
+        borderRadius: "50%",
+        width: size,
+        height: size,
+        minWidth: size,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Icon className={icon} sx={{ fontSize: size * 0.5 }} />
+    </Box>
+  );
+
+  const renderReceta = (meta = {}) => (
+    <Box sx={{ minWidth: 210 }}>
+      <Stack direction="row" spacing={1} alignItems="center">
+        {iconoCirculo("#1d4ed8", "fas fa-file-medical")}
+        <Box>
+          <Typography variant="subtitle2" fontWeight="bold">
+            Receta
+          </Typography>
+          {meta.paciente && (
+            <Typography variant="caption" display="block" color="text.secondary">
+              {meta.paciente}
+            </Typography>
+          )}
+        </Box>
+      </Stack>
+      {(meta.fecha || meta.profesional) && (
+        <Typography
+          variant="caption"
+          display="block"
+          color="text.secondary"
+          sx={{ mt: 0.75 }}
+        >
+          {[meta.fecha, meta.profesional].filter(Boolean).join(" · ")}
+        </Typography>
+      )}
+      {meta.link ? (
+        <Button
+          size="small"
+          variant="contained"
+          href={meta.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          startIcon={<Icon className="fas fa-download" />}
+          sx={{ mt: 1, textTransform: "none" }}
+        >
+          Ver receta
+        </Button>
+      ) : (
+        meta.filename && <Typography variant="caption">{meta.filename}</Typography>
+      )}
+    </Box>
+  );
+
+  const tituloTurno = (evento) =>
+    ({
+      NUEVO: "Turno reservado",
+      ELIMINA: "Turno cancelado",
+      ACTUALIZA: "Turno actualizado",
+      RECORDATORIO: "Recordatorio de turno",
+    }[evento] || "Turno");
+
+  const renderTurno = (meta = {}) => {
+    const cancelado = meta.evento === "ELIMINA";
+    return (
+      <Box sx={{ minWidth: 210 }}>
+        <Stack direction="row" spacing={1} alignItems="center">
+          {iconoCirculo(
+            cancelado ? "#d32f2f" : "#0288d1",
+            cancelado ? "fas fa-calendar-times" : "fas fa-calendar-check"
+          )}
+          <Box>
+            <Typography variant="subtitle2" fontWeight="bold">
+              {tituloTurno(meta.evento)}
+            </Typography>
+            {meta.paciente && (
+              <Typography
+                variant="caption"
+                display="block"
+                color="text.secondary"
+              >
+                {meta.paciente}
+              </Typography>
+            )}
+          </Box>
+        </Stack>
+        {(meta.fecha || meta.hora) && (
+          <Typography variant="body2" sx={{ mt: 0.75 }}>
+            <Icon className="far fa-clock" sx={{ fontSize: 13, mr: 0.5 }} />
+            {[meta.fecha, meta.hora].filter(Boolean).join(" ")}
+          </Typography>
+        )}
+        {meta.profesional && (
+          <Typography variant="caption" display="block">
+            {meta.profesional}
+          </Typography>
+        )}
+        {meta.direccion && (
+          <Typography
+            variant="caption"
+            display="block"
+            color="text.secondary"
+          >
+            {meta.direccion}
+          </Typography>
+        )}
+      </Box>
+    );
+  };
+
   const renderContenido = (m) => {
+    if (m.subtipo === "receta") return renderReceta(m.meta || {});
+    if (m.subtipo === "turno") return renderTurno(m.meta || {});
     if ((m.tipo === "image" || m.tipo === "sticker") && m.mediaUrl)
       return (
         <Box
@@ -304,7 +423,14 @@ export default function Conversacion({
               <Box
                 sx={{
                   maxWidth: "78%",
-                  bgcolor: inMsg ? "#ffffff" : "#dcf8c6",
+                  bgcolor:
+                    m.subtipo === "receta"
+                      ? "#e8eefc"
+                      : m.subtipo === "turno"
+                      ? "#e1f0fb"
+                      : inMsg
+                      ? "#ffffff"
+                      : "#dcf8c6",
                   borderRadius: 2,
                   px: 1.25,
                   py: 0.75,
@@ -312,7 +438,7 @@ export default function Conversacion({
                 }}
               >
                 {renderContenido(m)}
-                {esMedia(m.tipo) && !esPlaceholder(m.texto) && (
+                {!m.subtipo && esMedia(m.tipo) && !esPlaceholder(m.texto) && (
                   <Typography
                     variant="body2"
                     sx={{
