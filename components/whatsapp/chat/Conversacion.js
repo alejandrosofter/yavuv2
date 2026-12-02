@@ -18,6 +18,7 @@ import {
   enviarMensajeChat,
   enviarPlantillaChat,
   enviarArchivoChat,
+  reenviarMensajeChat,
 } from "./enviarMensaje";
 import AsignarPacienteDialog from "./AsignarPacienteDialog";
 import { getNombrePaciente } from "./chatUtils";
@@ -34,7 +35,7 @@ const esPlaceholder = (texto) => {
   );
 };
 
-const estadoIcon = (estado) => {
+const estadoIcon = (estado, error) => {
   switch (estado) {
     case "ENVIANDO":
       return { icon: "fas fa-clock", color: "text.disabled", title: "Enviando" };
@@ -53,7 +54,11 @@ const estadoIcon = (estado) => {
         title: "Leído",
       };
     case "ERROR":
-      return { icon: "fas fa-exclamation-circle", color: "error.main", title: "Error" };
+      return {
+        icon: "fas fa-exclamation-circle",
+        color: "error.main",
+        title: error || "Error",
+      };
     default:
       return { icon: "fas fa-clock", color: "text.disabled", title: estado };
   }
@@ -83,6 +88,7 @@ export default function Conversacion({
   const [plantillaParams, setPlantillaParams] = useState("");
   const [imagenDialog, setImagenDialog] = useState(null);
   const [subiendoArchivo, setSubiendoArchivo] = useState(false);
+  const [reenviandoId, setReenviandoId] = useState(null);
   const fileRef = useRef();
   const bottomRef = useRef();
   const totalMensajes = mensajes ? mensajes.length : 0;
@@ -278,6 +284,17 @@ export default function Conversacion({
     );
   };
 
+  const reenviar = async (m) => {
+    setReenviandoId(m.id);
+    try {
+      await reenviarMensajeChat({ mensaje: m, idUsuario, nro, chatId });
+    } catch (e) {
+      console.log("error reenviando mensaje", e);
+    } finally {
+      setReenviandoId(null);
+    }
+  };
+
   const renderContenido = (m) => {
     if (m.subtipo === "receta") return renderReceta(m.meta || {});
     if (m.subtipo === "turno") return renderTurno(m.meta || {});
@@ -410,7 +427,7 @@ export default function Conversacion({
       >
         {(mensajes || []).map((m) => {
           const inMsg = m.direccion === "IN";
-          const est = estadoIcon(m.estado);
+          const est = estadoIcon(m.estado, m.error);
           return (
             <Box
               key={m.id}
@@ -463,6 +480,22 @@ export default function Conversacion({
                   {!inMsg && (
                     <Tooltip title={est.title}>
                       <Icon className={est.icon} sx={{ fontSize: 13, color: est.color }} />
+                    </Tooltip>
+                  )}
+                  {!inMsg && m.estado === "ERROR" && (
+                    <Tooltip title="Reenviar mensaje">
+                      <IconButton
+                        size="small"
+                        sx={{ p: 0.25 }}
+                        disabled={reenviandoId === m.id}
+                        onClick={() => reenviar(m)}
+                      >
+                        {reenviandoId === m.id ? (
+                          <CircularProgress size={12} />
+                        ) : (
+                          <Icon className="fas fa-redo" sx={{ fontSize: 12 }} />
+                        )}
+                      </IconButton>
                     </Tooltip>
                   )}
                 </Stack>
