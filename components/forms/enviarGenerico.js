@@ -25,6 +25,11 @@ export default function EnviarGenerico({
   );
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (open)
+      setEmail(preEmail || localStorage.getItem(`${fnName}_email`) || "");
+  }, [open, preEmail, fnName]);
+
   const enviar = () => {
     setLoading(true);
     localStorage.setItem(`${fnName}_email`, email);
