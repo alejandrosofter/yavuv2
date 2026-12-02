@@ -10,6 +10,7 @@ import {
   ListItemAvatar,
   ListItemButton,
   ListItemText,
+  Stack,
   Typography,
 } from "@mui/material";
 import { getNombrePaciente, getUltimos10, soloDigitos } from "./chatUtils";
@@ -23,6 +24,35 @@ const iniciales = (nombre) =>
     .slice(0, 2)
     .join("")
     .toUpperCase();
+
+const formatearUltimo = (texto) => {
+  const t = `${texto || ""}`.trim();
+  if (!t) return { icon: null, label: "" };
+  let m;
+  if ((m = t.match(/^\[Plantilla\s*(.*?)\]$/i)))
+    return {
+      icon: "fas fa-list-alt",
+      label: m[1] ? `Plantilla: ${m[1]}` : "Plantilla",
+    };
+  if ((m = t.match(/^Reaccionó con (.+)$/i)))
+    return { icon: "fas fa-heart", label: `Reaccionó ${m[1]}` };
+  if (t === "[reaction]") return { icon: "fas fa-heart", label: "Reacción" };
+  if (t === "Reacción eliminada")
+    return { icon: "fas fa-heart-broken", label: "Reacción eliminada" };
+  if (t === "[imagen]") return { icon: "fas fa-image", label: "Imagen" };
+  if (t === "[audio]") return { icon: "fas fa-microphone", label: "Audio" };
+  if (t === "[video]") return { icon: "fas fa-video", label: "Video" };
+  if (t === "[sticker]") return { icon: "fas fa-sticky-note", label: "Sticker" };
+  if (t === "[ubicación]" || t === "[ubicacion]")
+    return { icon: "fas fa-map-marker-alt", label: "Ubicación" };
+  if (t === "[contacto]") return { icon: "fas fa-address-card", label: "Contacto" };
+  if ((m = t.match(/^\[documento\]\s*(.*)$/i)))
+    return {
+      icon: "fas fa-file-alt",
+      label: m[1] ? `Documento: ${m[1]}` : "Documento",
+    };
+  return { icon: null, label: t };
+};
 
 const formatFechaLista = (ms) => {
   if (!ms) return "";
@@ -107,6 +137,7 @@ export default function ListaChats({ idUsuario, seleccionId, onSelect }) {
         {ordenados.map((chat) => {
           const nombre = nombreDe(chat);
           const activo = seleccionId === chat.id;
+          const ultimo = formatearUltimo(chat.ultimoMensaje);
           return (
             <ListItemButton
               key={chat.id}
@@ -145,14 +176,26 @@ export default function ListaChats({ idUsuario, seleccionId, onSelect }) {
                 }
                 secondary={
                   <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
-                    <Typography
-                      variant="caption"
-                      color="text.secondary"
-                      noWrap
-                      sx={{ maxWidth: 150 }}
+                    <Stack
+                      direction="row"
+                      spacing={0.5}
+                      alignItems="center"
+                      sx={{ maxWidth: 150, minWidth: 0 }}
                     >
-                      {chat.ultimoMensaje || chat.nro}
-                    </Typography>
+                      {ultimo.icon && (
+                        <Icon
+                          className={ultimo.icon}
+                          sx={{ fontSize: 11, color: "text.secondary" }}
+                        />
+                      )}
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        noWrap
+                      >
+                        {ultimo.label || chat.nro}
+                      </Typography>
+                    </Stack>
                     {chat.noLeidos > 0 && (
                       <Badge color="success" badgeContent={chat.noLeidos} />
                     )}

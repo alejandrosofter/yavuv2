@@ -298,6 +298,49 @@ export default function Conversacion({
   const renderContenido = (m) => {
     if (m.subtipo === "receta") return renderReceta(m.meta || {});
     if (m.subtipo === "turno") return renderTurno(m.meta || {});
+
+    if (m.tipo === "reaction") {
+      const texto = `${m.texto || ""}`;
+      const eliminada = /reacción eliminada/i.test(texto);
+      const match = texto.match(/^Reaccionó con (.+)$/i);
+      const emoji = m.reaccion || (match ? match[1] : null);
+      return (
+        <Stack direction="row" spacing={0.75} alignItems="center">
+          {emoji && !eliminada ? (
+            <Typography sx={{ fontSize: 22, lineHeight: 1 }}>
+              {emoji}
+            </Typography>
+          ) : (
+            <Icon
+              className={
+                eliminada ? "fas fa-heart-broken" : "fas fa-heart"
+              }
+              sx={{ fontSize: 16, color: "text.secondary" }}
+            />
+          )}
+          <Typography variant="caption" color="text.secondary">
+            {eliminada ? "Reacción eliminada" : "Reacción"}
+          </Typography>
+        </Stack>
+      );
+    }
+
+    const plantilla = `${m.texto || ""}`.match(/^\[Plantilla\s*(.*?)\]$/i);
+    if (m.tipo === "template" && plantilla)
+      return (
+        <Stack direction="row" spacing={1} alignItems="center">
+          {iconoCirculo("#546e7a", "fas fa-list-alt", 28)}
+          <Box>
+            <Typography variant="subtitle2" fontWeight="bold">
+              Plantilla
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {plantilla[1] || "Sin nombre"}
+            </Typography>
+          </Box>
+        </Stack>
+      );
+
     if ((m.tipo === "image" || m.tipo === "sticker") && m.mediaUrl)
       return (
         <Box
