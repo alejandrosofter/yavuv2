@@ -399,6 +399,7 @@ export function ListaRecetas({ callbackchange, paciente }) {
         plantillaEmail={config?.plantillaEmailReceta}
         attachments={[{ filename: "RECETA.pdf", data: plantillaRecetaDigital }]}
         data={dataImpresion}
+        emailDefault={paciente.email}
         plantilla={plantilla}
         enviarWhatsapp={true}
         telefonoWhatsapp={paciente.telefono}
