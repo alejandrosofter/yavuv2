@@ -260,7 +260,7 @@ export function ListaRecetas({ callbackchange, paciente }) {
     id: config?.plantillaRecetas,
     data: dataImpresion,
   });
-  // Email: misma plantilla que WhatsApp (plantillaRecetaDigital) para cuerpo y PDF
+  // Email: cuerpo con plantillaEmailReceta; PDF adjunto con plantillaRecetaDigital
   const [plantillaRecetaDigital] = UsePlantilla({
     id: config?.plantillaRecetaDigital,
     data: dataImpresion,
@@ -396,7 +396,7 @@ export function ListaRecetas({ callbackchange, paciente }) {
         setOpen={setOpenImpresion}
         open={openImpresion}
         asunto="RECETA "
-        plantillaEmail={config?.plantillaRecetaDigital}
+        plantillaEmail={config?.plantillaEmailReceta}
         attachments={[{ filename: "RECETA.pdf", data: plantillaRecetaDigital }]}
         data={dataImpresion}
         plantilla={plantilla}
